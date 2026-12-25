@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 좌표는 4의 배수 — 16px 로 줄여도 선이 번지지 않는다 -->
+  <rect width="64" height="64" rx="14" fill="#2558CF"/>
+  <g id="art">
+    <!-- 고리와 종이 -->
+    <path fill="#FFF" d="M20 10a2 2 0 0 1 4 0v4h16v-4a2 2 0 0 1 4 0v4h4a4 4 0 0 1 4 4v6H12v-6a4 4 0 0 1 4-4h4z"/>
+    <path fill="#FFF" d="M12 28h40v24a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z"/>
+    <!-- 부서 색 띠: 1학년부 16 · 수학과 160 · 교목부 292 -->
+    <rect x="16" y="32" width="20" height="4" rx="1" fill="hsl(16 62% 46%)"/>
+    <rect x="24" y="40" width="24" height="4" rx="1" fill="hsl(160 52% 38%)"/>
+    <rect x="16" y="48" width="16" height="4" rx="1" fill="hsl(292 50% 46%)"/>
+  </g>
+</svg>

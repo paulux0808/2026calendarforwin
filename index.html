@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>학사일정</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<meta name="description" content="학사일정 — 달력, 월중 계획, 학생일정">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- 글꼴은 화면을 막지 않게 받는다. 글꼴 서버가 느리거나 막힌 망에서도 앱은 바로 뜬다 -->
+<link rel="stylesheet" crossorigin media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script>
 (function(){
   try{
@@ -13,6 +19,7 @@
     var dark = p.theme === "dark" || ((!p.theme || p.theme === "system") &&
       matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
+    if(dark) document.querySelector('meta[name="theme-color"]').content = "#1A1C20";
     if([0.92,1,1.1,1.22].indexOf(p.fs) >= 0) document.documentElement.style.setProperty("--fs", p.fs);
   }catch(e){ document.documentElement.dataset.theme = "light"; }
 })();
@@ -32,7 +39,7 @@
   --cell-line:#929EAD; /* 화면에서는 안 쓴다. 좁은 화면 인쇄가 물려받는 값이라 그대로 둔다 */
   --ink:#17181C;
   --ink-2:#5A6169;     /* 종이의 표 머리 글자색이기도 하다. 바꾸면 인쇄가 바뀐다 */
-  --ink-3:#8B929B;
+  --ink-3:#69707A;
   --line:#E4E7EB;
   --line-2:#D0D5DB;
   --key:#2558CF;       /* 선택·오늘 */
@@ -66,7 +73,7 @@
   --sat-bg:#1B222D; --sun-bg:#2A1E20;
   --hair:#2B2F35;
   --cell-line:#718096;
-  --ink:#E6E8EB; --ink-2:#A3AAB3; --ink-3:#767D86;
+  --ink:#E6E8EB; --ink-2:#A3AAB3; --ink-3:#8E959E;
   --line:#2B2F35; --line-2:#3A4048;
   --key:#8AB0FF; --key-bg:#1C2740;
   --sat:#8AB0FF; --sun:#F08379;
@@ -188,10 +195,18 @@ mark{background:#FCE79A;color:#17181C;padding:0 1px}
 .tabs button:hover{background:var(--bg-2);color:var(--ink)}
 .tabs button[aria-current="page"]{background:var(--key-bg);color:var(--key);font-weight:700}
 .grow{flex:1}
+/* 오늘 한 줄 — 달력 칸에는 안 나오는 담당과 이어지는 일정까지 */
+.brief{
+  flex:1 1 220px;min-width:0;height:32px;padding:0 10px;border-radius:var(--r);text-align:left;
+  font-size:var(--f-sm);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.brief:hover{background:var(--bg-2);color:var(--ink)}
+.brief b{color:var(--key);font-weight:700;margin-right:6px}
+.brief span::before{content:"·";margin:0 6px;color:var(--ink-3)}
 .find{position:relative;display:flex;align-items:center}
 .find input{
   width:clamp(150px,18vw,240px);padding:0 40px 0 32px;border-color:transparent;
-  background:var(--bg-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238B929B' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5 14 14'/%3E%3C/svg%3E") 10px 50%/14px no-repeat;
+  background:var(--bg-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23787F89' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5 14 14'/%3E%3C/svg%3E") 10px 50%/14px no-repeat;
 }
 .find input:focus{background-color:var(--bg)}
 .find .n{position:absolute;right:9px;font-size:var(--f-xs);color:var(--ink-3);font-weight:700;pointer-events:none}
@@ -244,6 +259,23 @@ main{padding:12px 16px 16px}
 .hits .btn{border-radius:999px;font-weight:500}
 .hits .btn[aria-pressed="true"]{border-color:transparent;background:var(--key-bg);color:var(--key);font-weight:700}
 .hits b{font-weight:700}
+/* 한 해를 날짜순으로 늘어놓은 목록(검색 결과·부서) — 지난 것은 접는다 */
+.cap-row{display:flex;align-items:center;gap:8px;margin:14px 2px 0}
+.cap-row h2{font-size:var(--f-lg);font-weight:800;letter-spacing:-.02em;margin-right:auto}
+.cap-row + .cap{margin-top:12px}
+.past{margin:0 0 12px}
+.past > summary{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;cursor:pointer;list-style:none;
+  background:var(--bg-3);font-size:var(--f-sm);font-weight:600;color:var(--ink-2);
+}
+.past > summary::-webkit-details-marker{display:none}
+.past > summary::after{
+  content:"";width:5px;height:5px;border:solid var(--ink-3);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);
+}
+.past[open] > summary::after{transform:translateY(1px) rotate(-135deg)}
+.past > summary:hover{color:var(--ink)}
+.past[open] > summary{margin-bottom:8px}
+.past > summary + .cap{margin-top:4px}
 .none{padding:56px 12px;text-align:center;color:var(--ink-3);font-size:var(--f-sm)}
 .frame{border:1px solid var(--hair);border-radius:var(--r-lg);background:var(--bg)}
 .frame > table{border-collapse:separate;border-spacing:0}
@@ -255,8 +287,9 @@ main{padding:12px 16px 16px}
 .cap:first-child{margin-top:4px}
 .cal{
   display:grid;height:var(--calendar-height,calc(100dvh - 140px));
-  grid-template-columns:repeat(var(--c),minmax(0,1fr));
-  grid-template-rows:auto repeat(var(--weeks,6),minmax(0,1fr));
+  grid-template-columns:var(--cols);
+  /* 주마다 높이를 똑같이 나누지 않는다. 한산한 주는 글 높이까지만 갖고 남는 자리를 바쁜 주에 준다 */
+  grid-template-rows:max-content repeat(var(--weeks,6),minmax(52px,auto));
   gap:1px;background:var(--hair);border:1px solid var(--hair);border-radius:var(--r-lg);overflow:hidden;
 }
 .cal-h{padding:8px 0 7px;text-align:center;background:var(--bg);font-size:var(--f-xs);font-weight:600;color:var(--ink-3)}
@@ -266,6 +299,12 @@ main{padding:12px 16px 16px}
   display:flex;flex-direction:column;gap:3px;
 }
 .d > *{flex-shrink:0}
+/* 그래도 넘치면 몇 건이 가려졌는지 칸 아래에 붙여 둔다. 누르면 그날 상세 */
+.more{
+  position:sticky;bottom:-6px;margin:auto -6px -6px;padding:3px 8px;text-align:left;
+  background:var(--bg);border-top:1px solid var(--hair);font-size:var(--f-xs);font-weight:700;color:var(--key);
+}
+.more:hover{background:var(--key-bg)}
 .d-x{background:var(--bg-2)}
 .d.wk.s6{background:var(--sat-bg)}
 .d.wk.s0{background:var(--sun-bg)}
@@ -275,7 +314,7 @@ main{padding:12px 16px 16px}
   border-radius:999px;font-size:var(--f-md);font-weight:600;
 }
 .dnum:hover{background:var(--bg-3)}
-.d.s0 .dnum{color:var(--sun)} .d.s6 .dnum{color:var(--sat)}
+.d.s6 .dnum{color:var(--sat)} .d.s0 .dnum,.d.hol .dnum{color:var(--sun)}
 .now .dnum,.now .dnum:hover{background:var(--key);color:#fff;font-weight:700}
 :root[data-theme="dark"] .now .dnum{color:#12161C}
 .d ul{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -292,7 +331,7 @@ main{padding:12px 16px 16px}
 .d .ev-d:hover{background:var(--bg-2)}
 .d .ev-d .tag{color:var(--ink-2)}
 .fold{margin-top:auto;padding-top:5px;border-top:1px solid var(--hair);display:flex;flex-direction:column;gap:2px}
-.fold-h{font-size:10px;font-weight:700;color:var(--ink-3)}
+.fold-h{font-size:var(--f-xs);font-weight:700;color:var(--ink-3)}
 
 /* ---- 표 ----
    table · th · td 세 줄은 종이(.paper)도 물려받는다. 값을 바꾸면 인쇄가 바뀌므로 그대로 두고,
@@ -315,10 +354,11 @@ tr.now > td{background:var(--key-bg)}
 .c-d{width:52px}.c-w{width:34px}.c-n{width:112px}
 .frame td.c-d{padding:4px 6px 4px 12px}
 td.c-w{font-size:var(--f-xs);color:var(--ink-3);padding-top:10px}
-tr.s0 td.c-w,tr.s0 .dnum{color:var(--sun)}
 tr.s6 td.c-w,tr.s6 .dnum{color:var(--sat)}
+tr.s0 td.c-w,tr.s0 .dnum,tr.hol td.c-w,tr.hol .dnum{color:var(--sun)}
 tr.empty:not(.now) .dnum{font-weight:500;opacity:.55}   /* 일정 없는 날은 날짜만 흐리게 — 줄표를 찍지 않는다 */
 td.c-n{font-size:var(--f-sm);color:var(--ink-2);padding-top:9px}
+td.c-n.idle{color:var(--ink-3);opacity:.75}   /* 자습 미운영 */
 .cell{display:flex;flex-direction:column;gap:1px;margin:0 -5px}
 .flat .cell{flex-direction:row;flex-wrap:wrap;gap:1px 10px}
 .flat .ev{width:auto}
@@ -327,7 +367,13 @@ td.c-n{font-size:var(--f-sm);color:var(--ink-2);padding-top:9px}
 /* ---- 부서 ---- */
 .grp{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:5px 12px;border-bottom:1px solid var(--hair);align-items:baseline}
 .grp:last-child{border-bottom:0}
-.grp span{font-size:var(--f-sm);color:var(--ink-2)}
+.grp > span{font-size:var(--f-sm);color:var(--ink-2)}
+.grp > div{min-width:0}
+.grp.now{background:var(--key-bg)}
+.grp.now > span{color:var(--key);font-weight:700}
+.grp:first-child{border-radius:11px 11px 0 0}
+.grp:last-child{border-radius:0 0 11px 11px}
+.grp:only-child{border-radius:11px}
 .grp .ev{font-size:var(--f-md);margin:0 -5px}
 
 /* ---- 누가기록 ---- */
@@ -343,13 +389,20 @@ tfoot td{background:var(--bg-2);font-weight:700;border-top:1px solid var(--line-
 .card-f{display:flex;justify-content:space-between;gap:8px;font-size:var(--f-xs);color:var(--ink-3);margin-top:3px}
 
 /* ---- 연간 미니 달력 ---- */
-.years{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:12px}
+/* 열두 달이라 나누어떨어지는 열 수만 쓴다 */
+.years{display:grid;grid-template-columns:repeat(var(--yc,4),minmax(0,1fr));gap:12px}
+@media (min-width:1600px){.years{--yc:6}}
+@media (max-width:1000px){.years{--yc:3}}
+@media (max-width:760px){.years{--yc:2}}
+@media (max-width:520px){.years{--yc:1}}
 .mini{border:1px solid var(--hair);border-radius:var(--r-lg);background:var(--bg);padding:10px 10px 8px}
 .mini-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:0 6px 6px}
-.mini-h b{font-size:var(--f-lg);font-weight:800;letter-spacing:-.02em}
+.mini-h button{margin:0 -6px;padding:2px 6px;border-radius:7px;font-size:var(--f-lg);font-weight:800;letter-spacing:-.02em}
+.mini-h button:hover{background:var(--bg-3)}
+.mini-h small{font-size:var(--f-xs);font-weight:600;color:var(--ink-3);margin-right:5px}
 .mini-h span{font-size:var(--f-xs);color:var(--ink-3)}
 .mini-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(6,minmax(30px,1fr));gap:1px}
-.mini-g .w{font-size:10px;text-align:center;color:var(--ink-3);padding:2px 0 4px}
+.mini-g .w{font-size:var(--f-xs);text-align:center;color:var(--ink-3);padding:2px 0 4px}
 .mini-g .w.s0{color:var(--sun)} .mini-g .w.s6{color:var(--sat)}
 .mini-g button{
   position:relative;min-height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;
@@ -360,10 +413,26 @@ tfoot td{background:var(--bg-2);font-weight:700;border-top:1px solid var(--line-
 .mini-g button:hover{background:var(--bg-3)}
 /* 일정이 있는 날 — 옅게 칠하고 건수는 구석에 작게 */
 .mini-g button.on{background:var(--key-bg);color:var(--key);font-weight:700}
+.mini-g button.on.s0{color:var(--sun)}
 .mini-g button.on:hover{filter:brightness(.97)}
 .mini-g button.now{box-shadow:inset 0 0 0 1.5px var(--key)}
-.mini-g .n{position:absolute;top:1px;right:3px;font-size:8px;font-weight:700;line-height:1.3;opacity:.75}
+.mini-g .n{position:absolute;top:1px;right:3px;font-size:10px;font-weight:700;line-height:1.2;opacity:.8}
 .mini-g .pad{visibility:hidden}
+
+/* ---- 휴대폰 첫 화면의 오늘 카드 ---- */
+.today{margin-bottom:10px;border:1px solid var(--hair);border-radius:var(--r-lg);background:var(--bg);overflow:hidden}
+.today-h{display:flex;align-items:center;gap:8px;width:100%;padding:12px 14px 6px;text-align:left;font-size:var(--f-lg);font-weight:800;letter-spacing:-.02em}
+.today-h b{padding:2px 9px;border-radius:999px;background:var(--key);color:#fff;font-size:var(--f-sm);font-weight:700;letter-spacing:0}
+:root[data-theme="dark"] .today-h b{color:#12161C}
+.today-h::after{content:"›";margin-left:auto;color:var(--ink-3);font-weight:500}
+.today-b{padding:0 9px 10px}
+.today-b .ev{font-size:var(--f-md);padding:4px 5px}
+.today-b .quiet{padding:4px 5px;color:var(--ink-3);font-size:var(--f-sm)}
+.today-on{margin:6px 5px 0;padding-top:8px;border-top:1px solid var(--hair);font-size:var(--f-sm);color:var(--ink-2)}
+.today-on b{font-weight:700;color:var(--ink-3);margin-right:6px;font-size:var(--f-xs)}
+.today-n{display:flex;gap:8px;width:100%;padding:10px 14px;border-top:1px solid var(--hair);background:var(--bg-2);text-align:left;font-size:var(--f-sm);color:var(--ink-2)}
+.today-n b{flex:none;font-weight:700}
+.today-n span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---- 자료 출처 ---- */
 .src{margin-top:14px;font-size:var(--f-sm);color:var(--ink-2)}
@@ -404,17 +473,20 @@ dialog::backdrop{background:rgba(12,16,22,.4)}
 dialog[open]{display:flex;flex-direction:column}
 .dh{display:flex;align-items:center;gap:4px;padding:14px 12px 12px 18px;border-bottom:1px solid var(--line)}
 .dh h2{font-size:var(--f-xl);font-weight:800;letter-spacing:-.02em;margin-right:auto}
+.dh .rel{margin-left:7px;font-size:var(--f-sm);font-weight:600;letter-spacing:0;color:var(--ink-3)}
+.dh .rel.is{color:var(--key)}
 .dh .btn-n{border-color:transparent;border-radius:50%;color:var(--ink-2)}
 .dh .btn-n:hover{background:var(--bg-3);color:var(--ink)}
 .db{padding:14px 18px;overflow:auto;min-height:0}
 .db h3{font-size:var(--f-xs);font-weight:700;color:var(--ink-3);margin:18px 0 6px}
 .db h3:first-child{margin-top:0}
-.df{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px;justify-content:flex-end}
+.df{padding:10px 12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .df .grow{flex:1}
 .item{display:flex;gap:8px;align-items:baseline;padding:7px 8px;margin:0 -8px;border-radius:var(--r)}
 .item.on{background:var(--key-bg)}
 .item p{flex:1;white-space:pre-wrap;min-width:0}
 .item .btn-s{align-self:center;color:var(--ink-3)}
+.item small{display:block;font-size:var(--f-xs);color:var(--ink-3)}
 .duty{display:grid;grid-template-columns:64px minmax(0,1fr);gap:5px 10px;font-size:var(--f-sm)}
 .duty dt{color:var(--ink-3)}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 16px;font-size:var(--f-sm)}
@@ -425,6 +497,7 @@ kbd{
 }
 .set{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:var(--f-sm)}
 .set > span{width:64px;color:var(--ink-2);flex:none}
+.set p{color:var(--ink-2)}
 .toast{
   position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;
   max-width:calc(100vw - 24px);padding:9px 16px;border-radius:999px;box-shadow:var(--pop);
@@ -482,8 +555,9 @@ kbd{
 
 /* ---- 좁은 화면 ---- */
 @media (max-width:860px){
-  .row{padding:0 12px;min-height:48px}
-  .row-1{flex-wrap:wrap}
+  .row{padding-left:12px;padding-right:12px;min-height:48px}
+  .row-1{flex-wrap:wrap;padding-top:8px}
+  .hide-s{display:none!important}   /* 새로고침은 자료 출처 안에도 있다 */
   .tabs{order:3;width:100%;flex:none;padding-bottom:8px}
   .find{flex:1;min-width:120px}
   .find input{width:100%;font-size:16px}
@@ -493,18 +567,33 @@ kbd{
   .pset{order:-1}
 }
 @media (max-width:700px){
-  .step{flex:1}
+  /* 머리는 밀려 올라가고 달을 넘기는 줄만 위에 남는다. 탭 여섯 개는 엄지가 닿는 아래 막대로 */
+  .top{display:contents}
+  .row-1{background:var(--bg);padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px;min-height:0}
+  .row-2{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);gap:6px;padding-top:6px;padding-bottom:6px}
+  .step{flex:1 1 100%}
   .mtitle{margin-right:auto}
-  /* 탭 여섯 개를 옆으로 밀지 않고 한 줄에 다 보인다 */
-  .tabs{overflow:visible;gap:0}
-  .tabs button{flex:1;min-width:0;padding:7px 0;text-align:center}
+  #setBtn{margin-left:auto}
+  /* 켜고 끄는 항목은 남는 폭 안에서 옆으로 밀고, 부서·인쇄는 늘 같은 줄 오른쪽에 */
+  .row-2 > .opts:not(.depts){flex:1 1 0;min-width:0}
+  .row-2 > .grow{display:none}
+  .tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:25;width:auto;overflow:visible;gap:0;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);
+  }
+  .tabs button{flex:1;min-width:0;min-height:44px;padding:0;text-align:center;border-radius:12px}
+  body{padding-bottom:calc(57px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(70px + env(safe-area-inset-bottom))}
+  .hits{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}
+  .hits::-webkit-scrollbar{display:none}
+  .hits .btn{flex:none;height:32px;padding:0 12px}
   .t-l{display:none}
   .t-s{display:inline}
   /* 달력 탭은 격자 대신 작은 달력 + 목록(drawAgenda) */
   .mini-1{margin-bottom:10px;padding:8px 8px 6px}
   .mini-1 .mini-g{grid-template-rows:auto;grid-auto-rows:40px}
   .mini-1 .mini-g button{font-size:var(--f-md)}
-  .mini-1 .mini-g .n{top:3px;right:6px;font-size:9px}
+  .mini-1 .mini-g .n{top:3px;right:5px}
   /* 아래 다섯 줄은 종이(.paper)에도 닿는다. 좁은 화면에서 인쇄가 달라지지 않게 그대로 둔다 */
   table,tbody{display:block;width:100%}
   thead{display:none}
@@ -512,7 +601,7 @@ kbd{
   tbody tr:last-child{border-bottom:0}
   td{display:block;border:0;padding:0;width:auto}
   /* 화면의 표는 날짜(숫자 + 요일)를 왼쪽에, 일정과 담당을 오른쪽에 쌓는다 */
-  .frame tbody tr{grid-template-columns:36px minmax(0,1fr);gap:0 10px;padding:8px 12px;border-bottom-color:var(--hair)}
+  .frame tbody tr{grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 10px;padding:8px 12px;border-bottom-color:var(--hair)}
   .frame td,.frame td.c-d{padding:0;border:0;border-radius:0!important;background:none!important}
   .frame tr.wk.s6{background:var(--sat-bg)}
   .frame tr.wk.s0{background:var(--sun-bg)}
@@ -530,7 +619,7 @@ kbd{
   .grp{grid-template-columns:minmax(0,1fr);gap:1px}
   .src-row{grid-template-columns:1fr auto;gap:2px 8px}
   .src-row .st{grid-column:1/-1}
-  .hide-s{display:none}
+  .only-w{display:none}
   /* 칩 줄은 한 줄로 두고 옆으로 민다. 머리가 화면을 다 먹지 않게 */
   .opts{flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
   .opts::-webkit-scrollbar{display:none}
@@ -554,6 +643,8 @@ kbd{
   body.pr #proot .stage{transform:none!important;box-shadow:none;overflow:hidden}
   .paper{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body:not(.pr) .top,body:not(.pr) .strip,body:not(.pr) .toast,body:not(.pr) .src,dialog{display:none!important}
+  body:not(.pr) .row-1,body:not(.pr) .row-2{display:none!important}   /* 휴대폰에서는 .top 이 contents 라 따로 감춘다 */
+  body:not(.pr){padding:0!important}
   body:not(.pr) main{padding:0}
   .d,tr{break-inside:avoid}
 }
@@ -597,8 +688,9 @@ kbd{
   </div>
   <div class="db" id="dbody"></div>
   <div class="df">
-    <button class="btn grow" style="justify-content:flex-start;border:0" data-a="d-ask" type="button">이 날짜로 수정 요청</button>
-    <button class="btn" data-a="d-copy" type="button">복사</button>
+    <button class="btn grow" style="justify-content:flex-start;border:0" data-a="d-ask" type="button"><span class="t-l">이 날짜로</span>수정 요청</button>
+    <button class="btn" data-a="d-ics" type="button">캘린더에 넣기</button>
+    <button class="btn" data-a="d-copy" id="dcopy" type="button">복사</button>
     <button class="btn btn-key" data-a="close" type="button" autofocus>닫기</button>
   </div>
 </dialog>
@@ -671,6 +763,7 @@ const CAT_TONE = {
 const catTone = c => CAT_TONE[c] || "--dh:212;--ds:7%";
 
 const W = ["일","월","화","수","목","금","토"];
+const IDLE = /^(미운영|없음|휴무|-)$/;   /* 자습감독 칸에 이름 대신 적힌 말 */
 const VIEWS = {
   calendar:{ label:"달력",    short:"달력", month:true,  paper:true  },
   plan:    { label:"월중 계획", short:"월중", month:true,  paper:true  },
@@ -679,6 +772,9 @@ const VIEWS = {
   nuga:    { label:"누가기록",  short:"기록", month:false, paper:false },
   request: { label:"수정 요청", short:"요청", month:false, paper:false }
 };
+/* 쉬는 날 — 시트가 부서 없이 적어 둔 말로 알아본다. "1ㆍ2학년 휴업일"처럼 일부만 쉬는 날은 넣지 않는다 */
+const HOLIDAY = /공휴일|대체휴일|휴업일$|연휴|^(삼일절|3·1절|어린이날|석가탄신일|부처님\s*오신\s*날|현충일|광복절|추석|설날|개천절|한글날|성탄절|새해\s*첫날|신정)/;
+const isHoliday = e => e.dept === "기타" && !e.text.includes("학년") && HOLIDAY.test(e.text);
 /* 좁은 화면 — CSS의 max-width:700px 와 같은 기준. 달력 탭이 격자 대신 목록을 그린다 */
 const NARROW = matchMedia("(max-width:700px)");
 const VK = Object.keys(VIEWS);
@@ -744,8 +840,12 @@ function monthDays(k, skipWeekend){
 }
 const monthDay = d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${W[d.getDay()]})`;
 const fullDay = d => `${d.getFullYear()}년 ${monthDay(d)}`;
+/* 오늘에서 며칠 떨어졌는가. 서머타임이 있는 지역에서도 어긋나지 않게 반올림한다 */
+const daysTo = k => Math.round((toDate(k) - toDate(today())) / 86400000);
+const ago = n => n === 0 ? "오늘" : n === 1 ? "내일" : n === -1 ? "어제" : n > 0 ? `${n}일 뒤` : `${-n}일 전`;
 const shortDay = d => `${d.getMonth() + 1}.${d.getDate()} (${W[d.getDay()]})`;
-const wend = w => w === 0 ? " s0 wk" : w === 6 ? " s6 wk" : "";
+/* 날짜 칸에 붙는 꼴 — 토·일, 그리고 쉬는 날(hol) */
+const wend = (w, k) => (w === 0 ? " s0 wk" : w === 6 ? " s6 wk" : "") + (IX.off.has(k) ? " hol" : "");
 const read = (k, f) => { try{ const r = localStorage.getItem(k); return r == null ? f : (JSON.parse(r) ?? f); }catch{ return f; } };
 const write = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch{ return false; } };
 /* 같은 내용이면 DOM을 건드리지 않는다. 5분마다 다시 받아도 바뀐 게 없으면 화면은 그대로다
@@ -758,9 +858,72 @@ function paint(el, html){
   return true;
 }
 
+/* ============ 글에서 읽는 것 ============ */
+/* 여러 날 이어지는 일정은 시작하는 날 칸에 "(~3/13)" "(②, ~13일)" "(①, ~13)" 처럼 적혀 있다.
+   괄호 안에서 쉼표나 괄호로 바로 닫히는 것만 끝나는 날로 본다 — 1~3학년, 10:30~15:00, (①, 4~7)교시는 아니다.
+   애매하면 null. 틀린 기간을 보여 주느니 안 보여 준다. */
+const SPAN = /[(,]\s*(?:(\d{1,2})\s*(?:\/|월)\s*(\d{1,2})\s*일?\s*)?~\s*(?:(\d{1,2})\s*(?:\/|월)\s*)?(\d{1,2})\s*(일)?\s*(?:\([월화수목금토일]\)\s*)?(?:까지\s*)?(?=[),])/;
+function spanEnd(text, start){
+  const t = text.replace(/[〜～∼]/g, "~"), m = t.match(SPAN);
+  if(!m) return null;
+  const y = start.getFullYear(), sm = start.getMonth() + 1, sd = start.getDate();
+  const [, fm, fd, em, ed, il] = m;
+  if(fm && (+fm !== sm || +fd !== sd)) return null;                       /* 다른 날에 시작하는 기간 */
+  if(!em && !il && /\d\s*$/.test(t.slice(0, m.index))) return null;        /* (6,~8) 은 교시일 수 있다 */
+  const end = em ? mkDate(+em < sm ? y + 1 : y, +em, +ed)
+    : +ed >= sd ? mkDate(y, sm, +ed) : mkDate(sm === 12 ? y + 1 : y, sm % 12 + 1, +ed);
+  const days = end ? Math.round((end - start) / 86400000) : 0;
+  return days > 0 && days <= 100 ? end : null;                             /* 100일을 넘으면 잘못 적은 것 */
+}
+/* 괄호 안의 동그라미 숫자는 학년이다 — "(①②,7)" → "1학년 2학년". "2학년"으로 찾아도 걸리게 검색에만 쓴다.
+   괄호 밖의 것(1학기 중간고사①)은 차수라 읽지 않는다 */
+function gradeWords(text){
+  const inside = (text.match(/\([^)]*\)/g) || []).join("");
+  return ["①", "②", "③"].flatMap((c, i) => inside.includes(c) || inside.includes("전학년") ? `${i + 1}학년` : []).join(" ");
+}
+/* 캘린더 파일(iCalendar, RFC 5545). events: { start, end(마지막 날, 포함) | null, title }.
+   모두 종일 일정이고 캘린더에 '바쁨'으로 잡히지 않는다. UID 는 날짜와 제목에서만 나와,
+   같은 일정을 다시 넣어도 겹치지 않는다 */
+function icsText(events, now){
+  const day = d => key(d).replace(/-/g, "");
+  const safe = v => v.trim().replace(/[\\;,]/g, "\\$&").replace(/\s*\n\s*/g, "\\n").replace(/\p{Cc}/gu, "");
+  const hash = t => {   /* FNV-1a */
+    let h = 0x811c9dc5;
+    for(let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193);
+    return (h >>> 0).toString(16).padStart(8, "0");
+  };
+  /* 한 줄은 75바이트까지. 글자 중간에서 자르지 않는다 */
+  const bytes = c => { const u = c.codePointAt(0); return u < 0x80 ? 1 : u < 0x800 ? 2 : u < 0x10000 ? 3 : 4; };
+  const fold = line => {
+    let out = "", n = 0;
+    for(const c of line){
+      if(n + bytes(c) > 75){ out += "\r\n "; n = 1; }
+      out += c; n += bytes(c);
+    }
+    return out;
+  };
+  const once = new Map();   /* 같은 날 같은 제목은 하나로. 한 파일에 같은 UID 가 둘이면 안 된다 */
+  for(const e of events){
+    const title = safe(e.title), last = e.end || e.start;
+    once.set(`${day(e.start)}-${hash(title)}@hs-calendar`, [
+      `DTSTART;VALUE=DATE:${day(e.start)}`,
+      `DTEND;VALUE=DATE:${day(new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1))}`,
+      `SUMMARY:${title}`
+    ]);
+  }
+  const stamp = now.toISOString().replace(/[-:]|\.\d+/g, "");
+  return [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//hs-calendar//KO", "CALSCALE:GREGORIAN",
+    ...[...once].flatMap(([uid, lines]) =>
+      ["BEGIN:VEVENT", `UID:${uid}`, `DTSTAMP:${stamp}`, ...lines, "TRANSP:TRANSPARENT", "END:VEVENT"]),
+    "END:VCALENDAR"
+  ].map(fold).join("\r\n") + "\r\n";
+}
+
 /* ============ 상태 ============ */
 const S = {
   view:"calendar", month:mKey(new Date()), q:"",
+  all:true,   /* 검색 중일 때 한 해 목록을 보이는가. 끄면 그 달 화면에서 걸러 본다 */
   theme:"system", fs:1,
   dept:DEPT_NAMES[0], hidden:[], grade:1, cat:"전체",
   cal:{ weekend:true, year:false },
@@ -798,12 +961,13 @@ function savePrefs(){
 function applyPrefs(){
   const dark = S.theme === "dark" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  $('meta[name="theme-color"]').content = dark ? "#1A1C20" : "#FFFFFF";
   document.documentElement.style.setProperty("--fs", String(S.fs));
 }
 
 /* ============ 데이터 ============ */
 const M = { schedule:[], student:[], prayer:new Map(), super:new Map(), notices:[], nuga:[] };
-const IX = { byId:new Map(), day:new Map(), stuDay:new Map(), depts:[], months:new Set() };
+const IX = { byId:new Map(), day:new Map(), stuDay:new Map(), span:new Map(), off:new Set(), depts:[], months:new Set() };
 /* 시트 key → M 안의 자리. 이름이 다른 둘만 적는다 */
 const SLOT = { notice:"notices", supervisor:"super" };
 /* 시트별로 마지막에 받은 표. 다시 받은 것이 이것과 같으면 풀지도, 저장하지도, 그리지도 않는다 */
@@ -842,6 +1006,16 @@ function decode(k, table){
     return done(list);
   };
 
+  /* "3/2" · "02-23" 처럼 연도가 없는 날짜는 연중행사계획의 첫날에서 연도를 빌린다.
+     시트가 2월 하순에 시작하므로, 첫날보다 이른 월·일은 다음 해로 본다 */
+  const first = M.schedule[0]?.d || mkDate(ayOf(m1(S.month)), 3, 1);
+  const dayOf = c => {
+    const d = toDate(c), md = d ? null : cell(c).match(/^(\d{1,2})\s*[-./]\s*(\d{1,2})(?!\d)/);
+    if(!md) return d;
+    const x = mkDate(first.getFullYear(), +md[1], +md[2]);
+    return x && x >= first ? x : mkDate(first.getFullYear() + 1, +md[1], +md[2]);
+  };
+
   if(k === "schedule"){
     return byDate("s", rows.flatMap((r, n) => {
       const d = toDate(r[0]), body = cell(r[2]);
@@ -861,14 +1035,8 @@ function decode(k, table){
   }
 
   if(k === "student"){
-    const base = ayOf(M.schedule[0]?.d || m1(S.month));
     return byDate("u", rows.flatMap((r, n) => {
-      let d = toDate(r[0]);
-      const raw0 = cell(r[0]);
-      if(!d && !/^\d{4}/.test(raw0)){
-        const md = raw0.match(/^(\d{1,2})\s*[-./]\s*(\d{1,2})(?!\d)/);
-        if(md) d = mkDate(base + (+md[1] < 3 ? 1 : 0), +md[1], +md[2]);
-      }
+      const d = dayOf(r[0]), raw0 = cell(r[0]);
       const main = r.slice(2).map(cell).filter(v => v && v !== "null").join("\n");
       if(!d){
         if((main || raw0) && !HEADER.test(raw0)) flag(n, "날짜를 읽을 수 없습니다");
@@ -889,7 +1057,7 @@ function decode(k, table){
   if(k === "prayer" || k === "supervisor"){
     const map = new Map();
     rows.forEach((r, n) => {
-      const d = toDate(r[0]), name = cell(r[2]);
+      const d = dayOf(r[0]), name = cell(r[2]);
       const has = name && name !== "null";
       if(!d){
         if(has && !HEADER.test(cell(r[0]))) flag(n, "날짜를 읽을 수 없습니다");
@@ -944,13 +1112,20 @@ function decode(k, table){
   }));
 }
 
+/* 시트에 없는 두 가지를 글에서 읽어 붙인다 — 끝나는 날(end)과 학년(grade).
+   여러 날 이어지는 일정은 시작하는 날 칸에 "(~3/13)" 으로만 적혀 있어, 그 사이 날에는 보이지 않았다.
+   IX.span 은 날짜마다 "앞서 시작해 그날까지 이어지는 일정" */
 function reindex(){
-  IX.byId = new Map(); IX.day = new Map(); IX.stuDay = new Map();
+  IX.byId = new Map(); IX.day = new Map(); IX.stuDay = new Map(); IX.span = new Map();
+  IX.off = new Set(M.schedule.filter(isHoliday).map(e => e.k));
+  const put = (map, k, e) => { if(!map.has(k)) map.set(k, []); map.get(k).push(e); };
   for(const [rows, map] of [[M.schedule, IX.day], [M.student, IX.stuDay]])
     for(const e of rows){
+      e.end = spanEnd(e.text, e.d);
+      e.grade = gradeWords(e.text);
       IX.byId.set(e.id, e);
-      if(!map.has(e.k)) map.set(e.k, []);
-      map.get(e.k).push(e);
+      put(map, e.k, e);
+      if(e.end) for(const d = new Date(e.d); d.setDate(d.getDate() + 1) <= +e.end;) put(IX.span, key(d), e);
     }
   const used = new Set(M.schedule.map(e => e.dept));
   IX.depts = DEPT_NAMES.filter(d => used.has(d));
@@ -1056,9 +1231,9 @@ async function reload(){
         bad.push(sheet.name);
       }
     });
-    /* 학생일정의 "3/2" 같은 날짜는 연도를 연중행사계획에서 빌린다. 그쪽만 바뀌었으면 다시 푼다 */
-    if(fresh.has("schedule") && !fresh.has("student") && RAW.student){
-      try{ take("student", RAW.student.table); }catch{}
+    /* "3/2" 같은 날짜는 연도를 연중행사계획에서 빌린다. 그쪽만 바뀌었으면 다시 푼다 */
+    if(fresh.has("schedule")) for(const k of ["student", "supervisor", "prayer"]){
+      if(!fresh.has(k) && RAW[k]) try{ take(k, RAW[k].table); }catch{}
     }
     if(fresh.size) reindex();
     /* 사본은 내용이 바뀌었을 때만 다시 쓴다. 비워 둔 뒤라면(cachedAt 0) 한 번 채운다 */
@@ -1089,6 +1264,7 @@ function alignMonth(){
 /* 검색어는 바뀔 때 한 번만 쪼개고 정규식도 한 번만 만든다. 일정 하나마다 다시 만들지 않는다 */
 const Q = { terms:[], re:null };
 function setQ(v){
+  if(v !== S.q){ S.all = true; pastOpen = false; }   /* 새로 찾으면 한 해 목록부터 */
   S.q = v;
   Q.terms = [...new Set(v.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean))];
   Q.re = Q.terms.length ? new RegExp([...Q.terms].sort((a, b) => b.length - a.length)
@@ -1109,7 +1285,7 @@ function hl(v){
 }
 const off = d => S.hidden.includes(d);
 /* 지금 화면에 나와야 하는 일정인가 — 숨긴 부서와 검색어를 한자리에서 본다 */
-const shown = e => e.src === "student" ? hit(e.text) : !off(e.dept) && hit(e.dept, e.text);
+const shown = e => e.src === "student" ? hit(e.text, e.grade) : !off(e.dept) && hit(e.dept, e.text, e.grade);
 const onDay = k => (IX.day.get(k) || []).filter(shown);
 
 /* 담당(경건회·자습감독)도 검색에 걸린다. 일정만 찾으면 "내 감독 날이 언제지"를 못 찾는다.
@@ -1150,6 +1326,15 @@ function dayRows(k){
   }
   return { staff, stu, deptOf };
 }
+/* 앞서 시작해 그날까지 이어지는 일정. 두 시트에 다 적힌 것은 한 번만 */
+function ongoing(k, staffOnly = false){
+  const seen = new Set();
+  return (IX.span.get(k) || []).filter(e => {
+    const n = norm(e.text);
+    if((staffOnly && e.src === "student") || seen.has(n)) return false;
+    return seen.add(n);
+  });
+}
 function notices(){
   const t = toDate(today());
   return M.notices.filter(n => (!n.from || t >= n.from) && (!n.to || t <= n.to));
@@ -1158,16 +1343,19 @@ function notices(){
 /* ============ 그리기 ============ */
 let jumpToday = false;
 let deptOpen = false;   /* 부서 칩 줄을 펼쳤는가 */
+let pastOpen = false;   /* 지난 일정을 펼쳤는가 */
 let monthOpen = false, popYear = 0;   /* 달 고르기가 열렸는가, 거기서 보고 있는 해 */
 
 const evHTML = (e, showDept = true, stu = false) => `
   <button type="button" class="ev" data-e="${e.id}" style="${stu ? tone("기타") : tone(e.dept)}">
-    ${showDept && e.dept ? `<span class="tag">${hl(e.dept)}</span>` : ""}${hl(e.text)}</button>`;
+    ${showDept && e.dept && e.dept !== "기타" ? `<span class="tag">${hl(e.dept)}</span>` : ""}${hl(e.text)}</button>`;
 
 const dnum = d => `<button type="button" class="dnum" data-d="${key(d)}">${d.getDate()}</button>`;
 const nothing = t => `<p class="none">${esc(t)}</p>`;
 const chk = (label, g, k) => `<label class="chk"><input type="checkbox" data-c="${g}.${k}"${S[g][k] ? " checked" : ""}>${esc(label)}</label>`;
-const opt = (label, g, k) => `<button type="button" data-c="${g}.${k}" aria-pressed="${S[g][k]}">${esc(label)}</button>`;
+const opt = (label, g, k, on = S[g][k]) => `<button type="button" data-c="${g}.${k}" aria-pressed="${on}">${esc(label)}</button>`;
+/* 검색 결과를 한 해 목록으로 보이는 중인가 */
+const listing = () => Q.terms.length > 0 && S.all && VIEWS[S.view].month;
 
 function drawTabs(){
   /* 좁은 화면에서는 짧은 이름(.t-s)으로 여섯 개가 한 줄에 다 보인다 */
@@ -1179,19 +1367,20 @@ function drawTabs(){
 function drawTools(){
   const v = S.view, out = [];
   if(VIEWS[v].month){
-    const yr = v === "calendar" && S.cal.year;
+    const yr = v === "calendar" && S.cal.year && !listing();
     out.push(`<div class="step">
       <button class="mtitle" data-a="month" type="button" aria-haspopup="dialog" aria-expanded="${monthOpen}">${
-        +S.month.slice(0, 4)}년${yr ? "" : ` ${+S.month.slice(5)}월`}</button>
-      <button class="btn btn-n" data-a="prev" type="button" aria-label="${yr ? "이전 해" : "이전 달"}">‹</button>
-      <button class="btn btn-n" data-a="next" type="button" aria-label="${yr ? "다음 해" : "다음 달"}">›</button>
+        yr ? `${ayOf(m1(S.month))}학년도` : `${+S.month.slice(0, 4)}년 ${+S.month.slice(5)}월`}</button>
+      <button class="btn btn-n" data-a="prev" type="button" aria-label="${yr ? "이전 학년도" : "이전 달"}">‹</button>
+      <button class="btn btn-n" data-a="next" type="button" aria-label="${yr ? "다음 학년도" : "다음 달"}">›</button>
       <button class="btn" data-a="today" type="button">오늘</button>${monthOpen ? monthPop() : ""}</div>`);
   }
-  if(v === "calendar") out.push(`<div class="opts">${NARROW.matches ? "" : opt("주말", "cal", "weekend")}${opt("연간", "cal", "year")}</div>`);
+  if(v === "calendar") out.push(`<div class="opts">${NARROW.matches ? "" : opt("주말", "cal", "weekend")}${opt("연간", "cal", "year", S.cal.year && !listing())}</div>`);
   if(v === "plan") out.push(`<div class="opts">${opt("부서명", "plan", "dept")}${opt("경건회", "plan", "prayer")}${opt("자습감독", "plan", "super")}${opt("주말 빼기", "plan", "noWeekend")}${opt("빈 날 숨김", "plan", "hideEmpty")}${opt("한 줄", "plan", "flat")}</div>`);
   if(v === "student") out.push(`<div class="opts">${opt("주말 빼기", "stu", "noWeekend")}${opt("빈 날 숨김", "stu", "hideEmpty")}${opt("한 줄", "stu", "flat")}</div>`);
   if(v === "dept") out.push(`<label class="lbl">부서
-    <select class="fld" id="ds">${DEPT_NAMES.map(d => `<option${S.dept === d ? " selected" : ""}>${esc(d)}</option>`).join("")}</select></label>`);
+    <select class="fld" id="ds">${DEPT_NAMES.filter(d => !loaded || d === S.dept || IX.depts.includes(d)).map(d =>
+      `<option value="${esc(d)}"${S.dept === d ? " selected" : ""}>${esc(d)}</option>`).join("")}</select></label>`);
   if(v === "nuga"){
     out.push(`<div class="seg" role="group" aria-label="학년">${[1,2,3].map(n =>
       `<button type="button" data-g="${n}" aria-pressed="${S.grade === n}">${n}학년</button>`).join("")}</div>`);
@@ -1213,11 +1402,42 @@ function drawTools(){
     if(deptOpen) out.push(`<div class="opts depts" role="group" aria-label="부서 표시">${IX.depts.map(d =>
       `<button type="button" data-h="${esc(d)}" aria-pressed="${!off(d)}" style="${tone(d)}">${esc(d)}</button>`).join("")}</div>`);
   }
-  out.push('<span class="grow"></span>');
+  out.push((v === "calendar" && !NARROW.matches && loaded && brief()) || '<span class="grow"></span>');
   if(VIEWS[v].paper) out.push(`<button class="btn" data-a="open-print" type="button"${loaded ? "" : " disabled"}>인쇄</button>`);
-  out.push('<button class="btn btn-q btn-s" data-a="reload" type="button">새로고침</button>');
+  out.push('<button class="btn btn-q btn-s hide-s" data-a="reload" type="button">새로고침</button>');
 
+  $("#tools").hidden = v === "request";   /* 요청 화면에는 다룰 것이 없다 */
   paint($("#tools"), out.join(""));
+}
+
+/* ---- 오늘 ----
+   앱을 여는 까닭은 대개 "오늘 뭐 있지"다. 달력을 훑지 않아도 되게 먼저 답한다.
+   넓은 화면은 도구 줄 빈자리에 한 줄, 휴대폰은 맨 위 카드. 걸러 보는 부서는 따르고 검색어는 따르지 않는다 */
+function todayInfo(){
+  const k = today(), sup = M.super.get(k) || "";
+  const next = M.schedule.find(e => e.k > k && !off(e.dept));
+  return { k, rows:(IX.day.get(k) || []).filter(e => !off(e.dept)),
+    on:ongoing(k, true).filter(e => !off(e.dept)),
+    duty:[["경건회", M.prayer.get(k)?.name], ["자습감독", sup]].filter(([, v]) => v && !IDLE.test(v)),
+    next:next && { k:next.k, first:next, n:IX.day.get(next.k).filter(e => !off(e.dept)).length } };
+}
+const more = n => n > 1 ? ` 외 ${n - 1}건` : "";
+function brief(){
+  const t = todayInfo();
+  const parts = [t.rows.length ? esc(t.rows[0].text) + more(t.rows.length) : "일정 없음"];
+  if(t.on.length) parts.push(`<span>이어지는 일정 ${t.on.length}건</span>`);
+  for(const [a, b] of t.duty) parts.push(`<span>${a} ${esc(b)}</span>`);
+  return `<button class="brief" data-d="${t.k}" type="button"><b>오늘</b>${parts.join("")}</button>`;
+}
+function todayCard(){
+  const t = todayInfo();
+  return `<section class="today" aria-label="오늘">
+    <button class="today-h" data-d="${t.k}" type="button"><b>오늘</b>${monthDay(toDate(t.k))}</button>
+    <div class="today-b">${t.rows.length ? t.rows.map(e => evHTML(e)).join("") : '<p class="quiet">일정이 없습니다</p>'}${
+      t.on.length ? `<p class="today-on"><b>이어짐</b>${t.on.map(e => esc(e.text)).join(" · ")}</p>` : ""}${
+      t.duty.length ? `<p class="today-on">${t.duty.map(([a, b]) => `<b>${a}</b>${esc(b)}`).join(" &nbsp; ")}</p>` : ""}</div>
+    ${t.next ? `<button class="today-n" data-d="${t.next.k}" type="button"><b>${ago(daysTo(t.next.k))} ${shortDay(toDate(t.next.k))}</b><span>${
+      esc(t.next.first.text)}${more(t.next.n)}</span></button>` : ""}</section>`;
 }
 
 /* 달 고르기 — 제목을 누르면 열린다. 브라우저의 month 입력칸은 지원이 제각각이라 쓰지 않는다.
@@ -1235,23 +1455,55 @@ function monthPop(){
     }).join("")}</div></div>`;
 }
 
-/* 검색어가 다른 달에만 걸려 있으면 빈 달만 보게 된다. 달마다 몇 건인지 보여 주고 바로 건너가게 한다 */
-function monthHits(){
-  if(!Q.terms.length) return "";
-  const by = new Map();
-  const add = k => { const m = k.slice(0, 7); by.set(m, (by.get(m) || 0) + 1); };
-  for(const e of S.view === "student" ? M.student : M.schedule) if(shown(e)) add(e.k);
+/* ---- 검색 ----
+   그 달 안에서만 거르면 "내 감독 날이 언제지"에 답하지 못한다. 한 해치를 날짜순 목록으로 먼저 보이고,
+   달을 누르면 그 달 화면에서 걸러 본다. */
+function found(){
+  const out = [];
+  for(const e of S.view === "student" ? M.student : M.schedule) if(shown(e)) out.push({ k:e.k, e });
   const [dp, ds] = dutyKinds();
-  if(dp) for(const [k, p] of M.prayer) if(prayerHit(p)) add(k);
-  if(ds) for(const [k, n] of M.super) if(superHit(n)) add(k);
-  if(!by.size || (by.size === 1 && by.has(S.month))) return "";
+  if(dp) for(const [k, p] of M.prayer) if(prayerHit(p)) out.push({ k, duty:["경건회", p.name] });
+  if(ds) for(const [k, n] of M.super) if(superHit(n)) out.push({ k, duty:["자습감독", n] });
+  return out.sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
+}
+function monthHits(items){
+  if(!items.length) return "";
+  const by = new Map();
+  for(const { k } of items) by.set(k.slice(0, 7), (by.get(k.slice(0, 7)) || 0) + 1);
   let year = "";
-  return `<div class="hits" role="group" aria-label="검색어가 있는 달"><span>검색어가 있는 달</span>${
-    [...by].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([m, n]) => {
-    const y = m.slice(0, 4), label = `${y === year ? "" : y + "년 "}${+m.slice(5)}월`;
-    year = y;
-    return `<button type="button" class="btn btn-s" data-m="${m}" aria-pressed="${m === S.month}">${label} <b>${n}</b></button>`;
-  }).join("")}</div>`;
+  return `<div class="hits" role="group" aria-label="검색 결과 보는 범위">
+    <button type="button" class="btn btn-s" data-m="all" aria-pressed="${S.all}">전체 <b>${items.length}</b></button>${
+    [...by].map(([m, n]) => {
+      const y = m.slice(0, 4), label = `${y === year ? "" : y + "년 "}${+m.slice(5)}월`;
+      year = y;
+      return `<button type="button" class="btn btn-s" data-m="${m}" aria-pressed="${!S.all && m === S.month && !(S.view === "calendar" && S.cal.year)}">${label} <b>${n}</b></button>`;
+    }).join("")}</div>`;
+}
+
+/* 한 해 목록 — 검색 결과와 부서 화면이 같이 쓴다. 지난 것은 접고, 이어지는 중인 것은 남은 쪽에 둔다.
+   items: {k, e} 일정 또는 {k, duty:[이름표, 이름]} */
+let listed = [];   /* 지금 목록에서 앞으로 남은 것. '캘린더에 넣기'가 이것을 내보낸다 */
+function timeline(items, showDept){
+  const now = today(), left = x => (x.e?.end ? key(x.e.end) : x.k) >= now;
+  const past = items.filter(x => !left(x));
+  listed = items.filter(left);
+  const months = list => {
+    let html = "", month = "", day = "";
+    for(const x of list){
+      const m = x.k.slice(0, 7);
+      if(x.k !== day){
+        if(day) html += "</div></div>";
+        if(m !== month){ html += `${month ? "</div>" : ""}<h3 class="cap">${m.slice(0, 4)}년 ${+m.slice(5)}월</h3><div class="frame">`; month = m; }
+        html += `<div class="grp${x.k === now ? " now" : ""}"><span>${monthDay(toDate(x.k))}</span><div>`;
+        day = x.k;
+      }
+      html += x.e ? evHTML(x.e, showDept, x.e.src === "student") : dutyHTML(x.k, x.duty);
+    }
+    return list.length ? html + "</div></div></div>" : "";
+  };
+  return `${past.length ? `<details class="past"${pastOpen || !listed.length ? " open" : ""}><summary>지난 일정 ${past.length}건</summary>${months(past)}</details>` : ""}${
+    listed.length ? `<div class="cap-row"><h2>앞으로 ${listed.length}건</h2>
+      <button class="btn btn-s" data-a="ics" type="button">캘린더에 넣기</button></div>${months(listed)}` : ""}`;
 }
 
 /* ---- 미니 달력 한 달 — 날짜마다 건수. 연간 보기와 좁은 화면의 달력이 같이 쓴다 ---- */
@@ -1262,7 +1514,7 @@ function miniMonth(mk, now, solo = false){
   const cells = days.map(d => {
     const k = key(d), w = d.getDay(), hits = onDay(k).length + duties(k).length;
     count += hits;
-    const cls = [w === 0 ? "s0" : w === 6 ? "s6" : "", hits ? "on" : "", k === now ? "now" : ""];
+    const cls = [w === 0 || IX.off.has(k) ? "s0" : w === 6 ? "s6" : "", hits ? "on" : "", k === now ? "now" : ""];
     return `<button type="button" data-d="${k}" class="${cls.join(" ").trim()}"
       aria-label="${mn}월 ${d.getDate()}일 일정 ${hits}건">${d.getDate()}${
       hits ? `<span class="n">${hits}</span>` : ""}</button>`;
@@ -1270,41 +1522,47 @@ function miniMonth(mk, now, solo = false){
   /* 열두 달을 나란히 둘 때는 여섯 줄로 높이를 맞추고, 한 달만 둘 때는 있는 주만 그린다 */
   const tail = solo ? (7 - (lead + days.length) % 7) % 7 : 42 - lead - days.length;
   return { count, html:`<section class="mini${solo ? " mini-1" : ""}">
-    ${solo ? "" : `<div class="mini-h"><b>${mn}월</b><span>${count ? count + "건" : ""}</span></div>`}
+    ${solo ? "" : `<div class="mini-h"><button type="button" data-m="${mk}">${
+      mn === 1 ? `<small>${mk.slice(0, 4)}년</small>` : ""}${mn}월</button><span>${count ? count + "건" : ""}</span></div>`}
     <div class="mini-g">${W.map((w, j) =>
       `<span class="w ${j === 6 ? "s6" : j === 0 ? "s0" : ""}">${w}</span>`).join("")}
       ${pad(lead)}${cells}${pad(tail)}</div>
   </section>` };
 }
 
-/* ---- 연간: 열두 달을 한 화면에 ---- */
+/* ---- 연간: 한 학년도(3월–이듬해 2월)를 한 화면에. 시트가 학년도 단위라 1월부터 그리면 1·2월이 늘 비어 있다 ---- */
 function drawYear(){
-  const y = S.month.slice(0, 4), now = today();
+  const from = `${ayOf(m1(S.month))}-03`, now = today();
   let n = 0, html = "";
-  for(let i = 1; i <= 12; i++){
-    const m = miniMonth(`${y}-${p2(i)}`, now);
+  for(let i = 0; i < 12; i++){
+    const m = miniMonth(shiftMonth(from, i), now);
     n += m.count; html += m.html;
   }
   return { n, html:`<div class="years">${html}</div>` };
 }
 
 /* ---- 좁은 화면의 달력 ----
-   일곱 칸 격자는 휴대폰 폭에서 글자가 읽히지 않는다. 대신 작은 달력으로 어느 날이 바쁜지 보이고,
-   그 아래에 일정 있는 날만 목록으로 읽는다. 날짜를 누르면 그날 상세. */
+   일곱 칸 격자는 휴대폰 폭에서 글자가 읽히지 않는다. 이번 달이면 오늘 카드를 맨 위에 두고,
+   작은 달력으로 어느 날이 바쁜지 보이고, 그 아래에 일정 있는 날만 목록으로 읽는다. 날짜를 누르면 그날 상세.
+   이번 달의 지난 날은 접는다 — 월말에 열면 스무 날치를 밀어 내려야 앞으로의 일정이 나왔다. */
 function drawAgenda(){
   const now = today(), mini = miniMonth(S.month, now, true);
-  let n = 0, body = "";
+  const here = !Q.terms.length && S.month === now.slice(0, 7);
+  let n = 0, body = "", past = "", pastN = 0;
   for(const d of monthDays(S.month, false)){
     const k = key(d), w = d.getDay(), rows = onDay(k), duty = duties(k);
     if(!rows.length && !duty.length) continue;
     n += rows.length + duty.length;
-    body += `<tr class="${(k === now ? "now" : "") + wend(w)}">
+    const tr = `<tr class="${(k === now ? "now" : "") + wend(w, k)}">
       <td class="c-d">${dnum(d)}</td><td class="c-w">${W[w]}</td>
       <td class="c-b"><div class="cell">${rows.map(e => evHTML(e)).join("")}${duty.map(x => dutyHTML(k, x)).join("")}</div></td></tr>`;
+    if(here && k < now){ past += tr; pastN += rows.length; }
+    else if(!here || k !== now) body += tr;   /* 오늘 것은 카드에 있다 */
   }
-  return { n, html:mini.html + (body
-    ? `<div class="frame"><table><tbody>${body}</tbody></table></div>`
-    : nothing(Q.terms.length ? "이 달에는 걸린 일정이 없습니다" : "이 달에는 일정이 없습니다")) };
+  const list = trs => `<div class="frame"><table><tbody>${trs}</tbody></table></div>`;
+  return { n, html:(here ? todayCard() : "") + mini.html
+    + (past ? `<details class="past"${pastOpen ? " open" : ""}><summary>지난 일정 ${pastN}건</summary>${list(past)}</details>` : "")
+    + (body ? list(body) : here ? "" : nothing(Q.terms.length ? "이 달에는 걸린 일정이 없습니다" : "이 달에는 일정이 없습니다")) };
 }
 
 /* ---- 달력 ---- */
@@ -1313,7 +1571,22 @@ function fitCalendar(){
   if(!cal) return;
   const bottom = parseFloat(getComputedStyle($("#main")).paddingBottom) || 0;
   const top = cal.getBoundingClientRect().top + window.scrollY;
-  cal.style.setProperty("--calendar-height", Math.max(240, window.innerHeight - top - bottom) + "px");
+  const weeks = +cal.style.getPropertyValue("--weeks") || 6;
+  /* 창이 낮으면 한 화면에 욱여넣지 않고 아래로 넘긴다. 주마다 두어 건은 보여야 달력 구실을 한다 */
+  cal.style.setProperty("--calendar-height", Math.max(34 + weeks * 84, window.innerHeight - top - bottom) + "px");
+  $$(".d", cal).forEach(markMore);
+}
+/* 칸 아래로 가려진 일정이 몇 건인지 적는다. 넘치지 않으면 붙이지 않는다 */
+function markMore(d){
+  const tag = $(".more", d);
+  const over = d.scrollHeight - (tag ? tag.offsetHeight : 0) > d.clientHeight + 2;
+  if(!over){ tag?.remove(); return; }
+  const b = tag || document.createElement("button");
+  if(!tag){ b.type = "button"; b.className = "more"; b.dataset.d = $(".dnum", d).dataset.d; b.textContent = "+"; d.append(b); }
+  const line = b.getBoundingClientRect().top + 1;
+  const n = $$(".ev", d).filter(e => e.getBoundingClientRect().bottom > line).length;
+  b.textContent = `+${n}건 더`;
+  b.style.visibility = n ? "" : "hidden";
 }
 function drawCalendar(){
   const wk = S.cal.weekend;
@@ -1339,10 +1612,12 @@ function drawCalendar(){
     folded.get(key(t)).push(s);
   }
 
+  let busyWeekend = false;
   const cells = days.map(d => {
     const k = key(d), w = d.getDay();
     const list = onDay(k), duty = duties(k);
     n += list.length + duty.length;
+    if((w === 0 || w === 6) && (list.length || duty.length)) busyWeekend = true;
 
     let fold = "";
     if(folded.has(k)){
@@ -1359,11 +1634,13 @@ function drawCalendar(){
       }).join("")}</div>`;
     }
 
-    return `<section class="d${k === now ? " now" : ""}${wend(w)}" aria-label="${k}">${dnum(d)}
+    return `<section class="d${k === now ? " now" : ""}${wend(w, k)}" aria-label="${k}">${dnum(d)}
       <ul>${list.map(e => `<li>${evHTML(e)}</li>`).join("")}${duty.map(x => `<li>${dutyHTML(k, x)}</li>`).join("")}</ul>${fold}</section>`;
   }).join("");
 
-  return { n, html:`<div class="cal" style="--c:${cols};--weeks:${weeks}">
+  /* 학교 일정은 거의 평일이다. 그 달 주말이 다 비어 있으면 토·일 칸을 좁혀 평일에 자리를 준다 */
+  const side = wk ? busyWeekend ? "minmax(0,1fr) " : "minmax(0,.45fr) " : "";
+  return { n, html:`<div class="cal" style="--cols:${side}repeat(5,minmax(0,1fr)) ${side};--weeks:${weeks}">
       ${heads.map(h => `<div class="cal-h ${h === "토" ? "s6" : h === "일" ? "s0" : ""}">${h}</div>`).join("")}
       ${pad(colOf(days[0]) - 1)}${cells}${pad(cols - colOf(days.at(-1)))}</div>` };
 }
@@ -1380,11 +1657,11 @@ function drawTable(v){
     const rows = (src.get(k) || []).filter(shown), duty = duties(k).length;
     if(o.hideEmpty && !rows.length && !duty) continue;
     n += rows.length + duty;
-    body += `<tr class="${(k === now ? "now" : "") + wend(w) + (rows.length ? "" : " empty")}">
+    body += `<tr class="${(k === now ? "now" : "") + wend(w, k) + (rows.length ? "" : " empty")}">
       <td class="c-d">${dnum(d)}</td><td class="c-w">${W[w]}</td>
       <td class="c-b"><div class="cell">${rows.map(e => evHTML(e, plan && o.dept, !plan)).join("")}</div></td>
       ${plan && o.prayer ? `<td class="c-n" data-l="경건회">${hl(M.prayer.get(k)?.name || "")}</td>` : ""}
-      ${plan && o.super ? `<td class="c-n" data-l="자습감독">${hl(M.super.get(k) || "")}</td>` : ""}</tr>`;
+      ${plan && o.super ? `<td class="c-n${IDLE.test(M.super.get(k) || "") ? " idle" : ""}" data-l="자습감독">${hl(M.super.get(k) || "")}</td>` : ""}</tr>`;
   }
 
   return { n, html:`<div class="frame"><table class="${o.flat ? "flat" : ""}">
@@ -1397,19 +1674,9 @@ function drawTable(v){
 
 /* ---- 부서 ---- */
 function drawDept(){
-  const rows = M.schedule.filter(e => e.dept === S.dept && hit(e.dept, e.text));
-  if(!rows.length) return { n:0, html:nothing("일정 없음") };
-  let html = "", cur = "";
-  for(const r of rows){
-    const m = r.k.slice(0, 7);
-    if(m !== cur){
-      if(cur) html += "</div>";
-      html += `<h2 class="cap">${m.slice(0, 4)}년 ${+m.slice(5)}월</h2><div class="frame">`;
-      cur = m;
-    }
-    html += `<div class="grp"><span>${monthDay(r.d)}</span>${evHTML(r, false)}</div>`;
-  }
-  return { n:rows.length, html:html + "</div>" };
+  const rows = M.schedule.filter(e => e.dept === S.dept && hit(e.dept, e.text, e.grade));
+  return { n:rows.length, html:rows.length ? timeline(rows.map(e => ({ k:e.k, e })), false)
+    : nothing(Q.terms.length ? "걸린 일정이 없습니다" : "일정이 없습니다") };
 }
 
 /* ---- 누가기록 ---- */
@@ -1420,12 +1687,12 @@ const nugaAll = () => M.nuga.filter(r => r.grades[S.grade - 1] && hit(catOf(r), 
 function drawNuga(){
   if(!cats().includes(S.cat)) S.cat = "전체";
   const rows = nugaAll().filter(r => S.cat === "전체" || catOf(r) === S.cat);
-  if(!rows.length) return { n:0, html:nothing("기록 없음") };
+  if(!rows.length) return { n:0, html:nothing(Q.terms.length ? "걸린 기록이 없습니다" : "기록이 없습니다") };
   const total = rows.reduce((s, r) => s + r.hours, 0);
   const unclear = rows.some(r => !r.ok);
   let run = 0;
 
-  const table = `<div class="frame hide-s"><table>
+  const table = `<div class="frame only-w"><table>
     <thead><tr><th style="width:88px">일자</th><th style="width:84px">영역</th><th style="width:70px">교시</th>
       <th class="num">시간</th><th>활동내용</th><th style="width:20%">비고</th></tr></thead>
     <tbody>${rows.map(r => `<tr>
@@ -1475,8 +1742,14 @@ function drawRequest(){
 }
 
 /* ---- 전체 ---- */
+let drawnDay = today();
 function draw({ keep = false } = {}){
   const top = window.scrollY;
+  /* 켜 둔 채 날이 바뀌면, 이번 달을 보던 사람은 새 이번 달로 데려간다 */
+  if(today() !== drawnDay){
+    if(S.month === drawnDay.slice(0, 7)) S.month = today().slice(0, 7);
+    drawnDay = today();
+  }
   /* 도구 줄을 다시 그리면 누르던 단추가 떨어져 나간다. 같은 단추를 다시 찾을 길을 적어 둔다 */
   const act = document.activeElement;
   const again = !act?.closest?.("#tools") ? ""
@@ -1499,17 +1772,20 @@ function draw({ keep = false } = {}){
     $("#qn").textContent = "";
   }else{
     let r;
-    if(!loaded) r = { n:0, html:nothing(loading ? "불러오는 중" : "불러온 자료 없음") };
+    const items = loaded && Q.terms.length && VIEWS[S.view].month ? found() : [];
+    if(!loaded) r = { n:0, html:nothing(loading ? "불러오는 중" : "불러온 자료가 없습니다") };
+    else if(listing()) r = { n:items.length, html:items.length ? timeline(items, S.view !== "student")
+      : nothing(`‘${S.q.trim()}’ — 걸린 일정이 없습니다`) };
     else if(S.view === "calendar") r = S.cal.year ? drawYear() : NARROW.matches ? drawAgenda() : drawCalendar();
     else if(S.view === "plan" || S.view === "student") r = drawTable(S.view);
     else if(S.view === "dept") r = drawDept();
     else r = drawNuga();
-    const hits = loaded && VIEWS[S.view].month && !(S.view === "calendar" && S.cal.year) ? monthHits() : "";
-    paint(view, hits + r.html);
+    paint(view, monthHits(items) + r.html);
     $("#qn").textContent = Q.terms.length ? `${r.n}` : "";
   }
 
   savePrefs();
+  syncURL();
 
   /* 다시 그리느라 떨어져 나간 경우에만 초점을 되찾아 준다 */
   if(again && !act.isConnected) $(again)?.focus({ preventScroll:true });
@@ -1519,17 +1795,19 @@ function draw({ keep = false } = {}){
   /* 오늘로 가기는 자료가 온 뒤에 쓴다. 불러오는 중인 빈 화면에서 써 버리면 정작 그려진 뒤에는 못 간다 */
   if(jumpToday && loaded && S.view !== "request"){
     jumpToday = false;
-    const el = $("tr.now") || $(".now");   /* 목록의 오늘 줄이 있으면 그리로 */
+    const el = $("#view .today") || $("tr.now") || $("#view .now");   /* 오늘 카드 → 목록의 오늘 줄 → 오늘 칸 */
     if(el){
       /* 이미 다 보이면 건드리지 않는다. 한 화면에 들어오는 달력 격자가 괜히 밀려 올라가지 않게 */
       const r = el.getBoundingClientRect();
-      if(r.top < $(".top").offsetHeight || r.bottom > innerHeight) el.scrollIntoView({ block:"center", behavior:"instant" });
+      if(r.top < headH() || r.bottom > innerHeight) el.scrollIntoView({ block:"center", behavior:"instant" });
     }else if(keep) window.scrollTo({ top, behavior:"instant" });
   }else if(keep) window.scrollTo({ top, behavior:"instant" });
 }
+/* 위에 붙어 있는 머리의 높이. 휴대폰에서는 달을 넘기는 줄만 남는다 */
+const headH = () => (NARROW.matches ? $("#tools") : $(".top")).offsetHeight;
 /* 머리 높이(표 머리가 붙을 자리)와 달력 높이 */
 function measure(){
-  document.documentElement.style.setProperty("--top-h", $(".top").offsetHeight + "px");
+  document.documentElement.style.setProperty("--top-h", headH() + "px");
   fitCalendar();
 }
 
@@ -1563,6 +1841,7 @@ function drawSource(){
       <span>${cachedAt
         ? `이 기기에 사본 보관 중 (${new Date(cachedAt).toLocaleString("ko-KR", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false })}) · 연결이 없을 때 이 사본을 보여 줍니다`
         : "이 기기에 보관된 사본이 없습니다"}</span>
+      <button class="btn btn-s" data-a="reload" type="button"${loading ? " disabled" : ""}>새로고침</button>
       <button class="btn btn-s" data-a="clear" type="button"${cachedAt ? "" : " disabled"}>사본 비우기</button>
     </div>
   </div>`);
@@ -1589,20 +1868,79 @@ function toast(t){
 function go(v){
   if(!Object.hasOwn(VIEWS, v) || v === S.view) return;
   saveDraft();
-  S.view = v; clearQ(); monthOpen = false;
+  S.view = v; clearQ(); monthOpen = false; pastOpen = false;
   jumpToday = v === "calendar" ? !S.cal.year : v === "plan" || v === "student";
   /* 먼저 맨 위로 올리고 그린다. 그린 뒤에 올리면 오늘로 간 것을 도로 무른다 */
   window.scrollTo({ top:0, behavior:"instant" });
   draw();
 }
 function step(n){
-  const next = shiftMonth(S.month, n * (S.view === "calendar" && S.cal.year ? 12 : 1));
+  const next = shiftMonth(S.month, n * (S.view === "calendar" && S.cal.year && !listing() ? 12 : 1));
   if(+next.slice(0, 4) < 1900 || +next.slice(0, 4) > 9999) return;
-  S.month = next;
-  monthOpen = false;
-  draw();
+  toMonth(next);
 }
-function goToday(){ S.month = today().slice(0, 7); monthOpen = false; jumpToday = true; draw(); }
+/* 달을 고르는 길은 다 여기로 온다. 검색 중이었다면 목록을 닫고 그 달 화면에서 걸러 본다 */
+function toMonth(m){ S.month = m; S.all = false; monthOpen = false; pastOpen = false; draw(); }
+function goToday(){ jumpToday = true; toMonth(today().slice(0, 7)); }
+
+/* ============ 주소 · 뒤로 가기 ============
+   주소는 #plan(화면) 이거나 #2026-12-23(그날 상세)이다. 보던 달은 주소에 넣지 않는다 —
+   즐겨찾기나 되살린 탭이 지난달에 묶이지 않게.
+   창을 열면 기록을 한 칸 쌓는다. 휴대폰의 뒤로 가기가 앱을 나가지 않고 창을 닫는다. */
+let stacked = false;     /* 창 때문에 쌓아 둔 기록이 있는가 */
+let unwinding = false;   /* 창을 닫아 그 기록을 되돌리는 중인가. 이때 온 popstate 는 우리가 부른 것이다 */
+let reopen = false;      /* 되돌리는 사이에 창을 또 열었는가 */
+const setURL = (how, st, hash) => { try{ history[how](st, "", hash); }catch{} };
+const hereHash = () => "#" + (DAY.k && $("#ddlg").open ? DAY.k : S.view);
+function syncURL(){
+  if(unwinding || location.hash === hereHash()) return;
+  setURL("replaceState", stacked ? { dlg:1 } : { base:1 }, hereHash());
+}
+function openDlg(id){
+  const dlg = $(id);
+  if(dlg.open) return;
+  if(unwinding) reopen = true;
+  else if(!stacked){
+    /* 창을 연 채 새로고침한 경우에는 이미 쌓여 있다 */
+    if(!history.state?.dlg) setURL("pushState", { dlg:1 }, location.hash || hereHash());
+    stacked = true;
+  }
+  dlg.showModal();
+}
+function dlgClosed(){
+  if(!stacked || $("dialog[open]")){ syncURL(); return; }
+  stacked = false;
+  if(!history.state?.dlg) return;
+  unwinding = true;
+  history.back();
+}
+addEventListener("popstate", () => {
+  if(unwinding){
+    unwinding = false;
+    if(reopen){ reopen = false; stacked = true; setURL("pushState", { dlg:1 }, hereHash()); }
+    syncURL();
+    return;
+  }
+  const open = $$("dialog[open]"), ours = history.state;
+  stacked = false;
+  open.forEach(d => d.close());
+  if(open.length && ours){ syncURL(); return; }
+  enter(readHash());   /* 앞으로 가기, 또는 주소를 직접 고친 경우 */
+});
+function readHash(){
+  let h = "";
+  try{ h = decodeURIComponent(location.hash.slice(1)); }catch{}
+  if(/^\d{4}-\d{2}-\d{2}$/.test(h) && toDate(h)) return { day:h };
+  const [view, month] = h.split("/");
+  if(!Object.hasOwn(VIEWS, view)) return null;
+  return { view, month:/^\d{4}-\d{2}$/.test(month || "") && m1(month) ? month : "" };
+}
+function enter(to){
+  if(!to){ syncURL(); return; }
+  if(to.month) S.month = to.month;
+  if(to.view && to.view !== S.view) go(to.view); else draw({ keep:true });
+  if(to.day) openDay(to.day);
+}
 
 /* ============ 하루 상세 ============ */
 const DAY = { k:"", id:"" };
@@ -1611,7 +1949,8 @@ function fillDay(k, id = ""){
   const d = toDate(k);
   if(!d) return;
   DAY.k = k; DAY.id = id;
-  $("#dtitle").textContent = fullDay(d);
+  const off = daysTo(k);
+  $("#dtitle").innerHTML = `${fullDay(d)}<span class="rel${off === 0 ? " is" : ""}">${ago(off)}</span>`;
 
   const { staff, stu, deptOf } = dayRows(k);
   const prayer = M.prayer.get(k), sup = M.super.get(k) || "";
@@ -1619,32 +1958,39 @@ function fillDay(k, id = ""){
 
   const block = (label, rows, isStu) => {
     html += `<h3>${label}</h3>`;
-    if(!rows.length){ html += '<p style="color:var(--ink-3);font-size:var(--f-sm)">없음</p>'; return; }
+    if(!rows.length){ html += `<p style="color:var(--ink-3);font-size:var(--f-sm)">${loaded ? "없음" : "불러오는 중"}</p>`; return; }
     html += rows.map(e => {
       const dept = isStu ? deptOf.get(e.id) || "" : e.dept;
       return `<div class="item${e.id === id ? " on" : ""}" style="${tone(dept)}">
-        ${dept ? `<button class="tag" data-dept="${esc(dept)}" type="button">${esc(dept)}</button>` : ""}
-        <p>${esc(e.text)}</p>
+        ${dept && dept !== "기타" ? `<button class="tag" data-dept="${esc(dept)}" type="button">${esc(dept)}</button>` : ""}
+        <p>${esc(e.text)}${isStu === null ? `<small>${shortDay(e.d)} – ${shortDay(e.end)}</small>` : ""}</p>
         <button class="btn btn-s btn-q" data-ask="${e.id}" type="button">수정 요청</button></div>`;
     }).join("");
   };
   block("교직원 일정", staff, false);
   block("학생 일정", stu, true);
+  const on = ongoing(k);
+  if(on.length) block("이어지는 일정", on, null);
 
   const meta = [["경건회", prayer?.name], ["말씀", prayer?.bible], ["찬송", prayer?.hymn], ["자습감독", sup]]
     .filter(([, v]) => v);
   if(meta.length) html += `<h3>담당</h3><dl class="duty">${meta.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl>`;
   paint($("#dbody"), html);
+  $('[data-a="d-ics"]').disabled = !staff.length && !stu.length;
+  if($("#ddlg").open) syncURL();
 }
 function openDay(k, id = ""){
   fillDay(k, id);
-  if(!$("#ddlg").open) $("#ddlg").showModal();
+  openDlg("#ddlg");
+  syncURL();
+  $("#dbody").scrollTop = 0;
 }
 function moveDay(n){
   if(!DAY.k) return;
   const d = toDate(DAY.k);
   d.setDate(d.getDate() + n);
   fillDay(key(d));
+  $("#dbody").scrollTop = 0;
 }
 function dayText(k){
   const { staff, stu } = dayRows(k);
@@ -1652,14 +1998,42 @@ function dayText(k){
   const out = [fullDay(toDate(k))];
   for(const e of staff) out.push(`[${e.dept}] ${e.text}`);
   for(const e of stu) out.push(`[학생] ${e.text}`);
+  for(const e of ongoing(k)) out.push(`(이어짐) ${e.dept ? `[${e.dept}] ` : ""}${e.text}`);
   if(prayer) out.push(`경건회 ${prayer.name}${prayer.bible ? ` / ${prayer.bible}` : ""}${prayer.hymn ? ` / ${prayer.hymn}` : ""}`);
   if(sup) out.push(`자습감독 ${sup}`);
   return out.join("\n");
 }
+/* 휴대폰에서는 공유 창(메신저로 바로), 컴퓨터에서는 복사 */
+const CAN_SHARE = !!navigator.share && matchMedia("(pointer:coarse)").matches;
 async function copyDay(){
   if(!DAY.k) return;
+  if(CAN_SHARE){
+    try{ await navigator.share({ title:fullDay(toDate(DAY.k)), text:dayText(DAY.k), url:location.href.split("#")[0] + "#" + DAY.k }); return; }
+    catch(err){ if(err?.name === "AbortError") return; }   /* 공유 창을 그냥 닫은 것 */
+  }
   try{ await navigator.clipboard.writeText(dayText(DAY.k)); toast("복사했습니다"); }
   catch{ toast("복사할 수 없습니다"); }
+}
+
+/* 일정을 휴대폰·구글 캘린더가 읽는 파일(.ics)로 내보낸다. 시트를 고치지 않는, 읽기 쪽 기능이다 */
+function saveIcs(name, items){
+  const events = items.map(x => x.e
+    ? { id:x.e.id, start:x.e.d, end:x.e.end, title:(x.e.dept && x.e.dept !== "기타" ? `[${x.e.dept}] ` : "") + x.e.text }
+    : { id:x.duty[0] + x.k, start:toDate(x.k), end:null, title:x.duty.join(" ") });
+  if(!events.length) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([icsText(events, new Date())], { type:"text/calendar;charset=utf-8" }));
+  a.download = `${name.replace(/[\\/:*?"<>|\s]+/g, "_")}.ics`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast(`일정 ${events.length}건을 캘린더 파일로 저장했습니다. 파일을 열면 캘린더에 들어갑니다`);
+}
+function dayIcs(){
+  if(!DAY.k) return;
+  const { staff, stu } = dayRows(DAY.k);
+  saveIcs(`학사일정_${DAY.k}`, [...staff, ...stu].map(e => ({ k:e.k, e })));
 }
 
 /* 시트에 쓸 수 있는 길은 요청 하나뿐이다. 보던 일정을 그 요청에 그대로 얹는다. */
@@ -1849,7 +2223,7 @@ function openPrint(){
   PR.view = S.view;
   $("#pview").appendChild($("#stage"));
   $("#pset").innerHTML = printOpts();
-  if(!$("#pdlg").open) $("#pdlg").showModal();
+  openDlg("#pdlg");
   buildPaper();
   scaleView();
 }
@@ -1893,6 +2267,10 @@ addEventListener("beforeprint", () => {
 });
 
 /* ============ 설정 ============ */
+const INSTALLED = matchMedia("(display-mode:standalone)");
+let askInstall = null;   /* 브라우저가 건네준 설치 창. 설정에서 눌렀을 때만 띄운다 */
+addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); askInstall = ev; });
+addEventListener("appinstalled", () => { askInstall = null; });
 function openSettings(){
   $("#sbody").innerHTML = `
     <div class="set"><span>테마</span><div class="seg">${
@@ -1901,21 +2279,24 @@ function openSettings(){
     <div class="set"><span>글자</span><div class="seg">${
       [[0.92,"작게"],[1,"보통"],[1.1,"크게"],[1.22,"아주 크게"]].map(([v, l]) =>
         `<button type="button" data-fs="${v}" aria-pressed="${S.fs === v}">${l}</button>`).join("")}</div></div>
+    ${INSTALLED.matches ? "" : askInstall
+      ? '<div class="set"><span>앱</span><button class="btn" data-a="install" type="button">이 기기에 설치</button></div>'
+      : /iPhone|iPad/.test(navigator.userAgent) ? '<div class="set"><span>앱</span><p>공유 단추 → 홈 화면에 추가</p></div>' : ""}
     <h3>단축키</h3>
     <div class="keys">
       <div><kbd>1</kbd>–<kbd>6</kbd><span>화면</span></div>
       <div><kbd>/</kbd><span>검색</span></div>
-      <div><kbd>←</kbd><kbd>→</kbd><span>이전·다음 달</span></div>
+      <div><kbd>←</kbd><kbd>→</kbd><span>이전·다음 달(날)</span></div>
       <div><kbd>T</kbd><span>오늘</span></div>
       <div><kbd>P</kbd><span>인쇄</span></div>
       <div><kbd>R</kbd><span>새로고침</span></div>
     </div>`;
-  if(!$("#sdlg").open) $("#sdlg").showModal();
+  openDlg("#sdlg");
 }
 function info(title, html){
   $("#ititle").textContent = title;
   $("#ibody").innerHTML = html;
-  if(!$("#idlg").open) $("#idlg").showModal();
+  openDlg("#idlg");
 }
 
 /* ============ 요청 보내기 ============ */
@@ -1939,7 +2320,11 @@ async function send(ev){
   if(sending) return;
   saveDraft();
   const body = { name:draft.name.trim(), type:draft.type, content:draft.content.trim() };
-  if(!body.name || !body.content){ sendMsg = "작성자와 내용을 채워 주세요"; sendTone = "no"; syncRequest(); return; }
+  if(!body.name || !body.content){
+    sendMsg = !body.name ? "작성자를 적어 주세요" : "내용을 적어 주세요"; sendTone = "no"; syncRequest();
+    $(!body.name ? "#rn" : "#rc").focus();
+    return;
+  }
   sending = true; sendMsg = ""; sendTone = ""; syncRequest();
 
   const ac = new AbortController();
@@ -1967,6 +2352,7 @@ async function send(ev){
 document.addEventListener("click", ev => {
   /* 달 고르기 바깥을 누르면 닫는다 */
   if(monthOpen && !ev.target.closest('.mpop,[data-a="month"]')){ monthOpen = false; draw({ keep:true }); }
+  if(ev.target.closest(".past > summary")){ pastOpen = !ev.target.closest(".past").open; return; }   /* 아직 바뀌기 전 값이다 */
   const t = ev.target.closest("button");
   if(!t) return;
 
@@ -1985,7 +2371,8 @@ document.addEventListener("click", ev => {
     else go("dept");
     return;
   }
-  if(t.dataset.m){ S.month = t.dataset.m; monthOpen = false; draw(); return; }
+  if(t.dataset.m === "all"){ S.all = true; draw(); return; }
+  if(t.dataset.m){ if(S.view === "calendar") S.cal.year = false; toMonth(t.dataset.m); return; }
   if(t.dataset.py){
     popYear = Math.min(9999, Math.max(1900, popYear + +t.dataset.py));
     draw({ keep:true });
@@ -1999,7 +2386,11 @@ document.addEventListener("click", ev => {
   }
   if(t.dataset.c){
     const [g, k] = t.dataset.c.split(".");
-    if(typeof S[g]?.[k] === "boolean"){ S[g][k] = !S[g][k]; draw({ keep:true }); }
+    if(typeof S[g]?.[k] !== "boolean") return;
+    /* 검색 목록을 보다가 '연간'을 누르면 목록을 닫고 연간 달력에서 걸러 본다 */
+    if(listing() && g === "cal"){ S.all = false; if(k === "year") S.cal.year = false; }
+    S[g][k] = !S[g][k];
+    draw({ keep:true });
     return;
   }
   if(t.dataset.g){ S.grade = +t.dataset.g; S.cat = "전체"; draw({ keep:true }); return; }
@@ -2023,6 +2414,9 @@ document.addEventListener("click", ev => {
     case "d-prev": moveDay(-1); break;
     case "d-next": moveDay(1); break;
     case "d-copy": copyDay(); break;
+    case "d-ics": dayIcs(); break;
+    case "ics": saveIcs(S.view === "dept" ? `학사일정_${S.dept}` : `학사일정_${S.q.trim()}`, listed); break;
+    case "install": askInstall?.prompt(); askInstall = null; $("#sdlg").close(); break;
     case "d-ask": askAbout(DAY.k, null); break;
     case "clear":
       try{ localStorage.removeItem(CACHE); }catch{}
@@ -2044,7 +2438,7 @@ document.addEventListener("change", ev => {
     }
     return;
   }
-  if(el.id === "ds"){ S.dept = el.value; draw(); return; }
+  if(el.id === "ds"){ S.dept = el.value; pastOpen = false; draw(); return; }
   if(el.closest("#rf")) saveDraft();
 });
 
@@ -2078,13 +2472,25 @@ for(const id of ["ddlg", "pdlg", "sdlg", "idlg"]){
     if(ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) dlg.close();
   });
 }
-$("#ddlg").addEventListener("close", () => { DAY.k = ""; DAY.id = ""; });
+$("#ddlg").addEventListener("close", () => { if(!$("#ddlg").open){ DAY.k = ""; DAY.id = ""; } });
 $("#pdlg").addEventListener("close", () => {
   $("#proot").appendChild($("#stage"));
   $("#stage").style.transform = "none";
   $("#stage").style.marginLeft = "0";
 });
 $("#sdlg").addEventListener("close", () => draw({ keep:true }));
+/* 창마다 할 일을 먼저 하고(위) 마지막에 기록을 되돌린다 */
+for(const id of ["ddlg", "pdlg", "sdlg", "idlg"]) $("#" + id).addEventListener("close", dlgClosed);
+
+/* 하루 상세를 옆으로 밀어 날을 넘긴다. 세로로 읽어 내리는 손짓과 헷갈리지 않게 가로가 뚜렷할 때만 */
+let sw = null;
+$("#dbody").addEventListener("touchstart", ev => { const t = ev.touches[0]; sw = ev.touches.length === 1 ? { x:t.clientX, y:t.clientY } : null; }, { passive:true });
+$("#dbody").addEventListener("touchend", ev => {
+  if(!sw) return;
+  const t = ev.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  sw = null;
+  if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) moveDay(dx < 0 ? 1 : -1);
+}, { passive:true });
 $("#setBtn").addEventListener("click", openSettings);
 
 document.addEventListener("keydown", ev => {
@@ -2095,6 +2501,11 @@ document.addEventListener("keydown", ev => {
 
   if(ev.key === "Escape" && monthOpen){ monthOpen = false; draw({ keep:true }); return; }
   if(ev.key === "Escape" && !dlgOpen && S.q){ clearQ(); draw({ keep:true }); return; }
+  if(!typing && $("#ddlg").open && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")){
+    ev.preventDefault();
+    moveDay(ev.key === "ArrowLeft" ? -1 : 1);
+    return;
+  }
   if(typing || dlgOpen) return;
 
   if(ev.key === "/"){ ev.preventDefault(); $("#q")?.focus(); return; }
@@ -2121,17 +2532,37 @@ addEventListener("resize", () => {
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if(S.theme === "system") applyPrefs(); });
 NARROW.addEventListener("change", () => draw({ keep:true }));
 document.addEventListener("visibilitychange", () => {
+  if(!document.hidden && today() !== drawnDay) draw({ keep:true });
   if(!document.hidden && Date.now() - lastLoad > CONFIG.POLL_MS && !sending) reload();
 });
 setInterval(() => { if(!document.hidden && !sending && !printing) reload(); }, CONFIG.POLL_MS);
 
+/* 글꼴이 늦게 오면 글자 폭이 바뀐다. 머리 높이와 열려 있는 인쇄 미리보기를 다시 맞춘다 */
+document.fonts?.addEventListener?.("loadingdone", () => {
+  measure();
+  if($("#pdlg").open && !printing){ buildPaper(); scaleView(); }
+});
+
+/* 인터넷이 없어도 앱이 열리게 한다(sw.js). 파일로 바로 열었을 때는 쓸 수 없으니 건너뛴다 */
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol))
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+
 /* ============ 시작 ============ */
 loadPrefs();
+const start = readHash(), reopened = !!history.state?.dlg;
+if(start?.view) S.view = start.view;
+/* 받은 링크로 들어오면 그날이 든 달을 뒤에 깐다. 창을 연 채 두었던 탭이 다음 날 되살아난 것이면 지난 창은 열지 않는다 */
+const openAt = start?.day && (!reopened || hadMonth) ? start.day : "";
+const startMonth = start?.month || (openAt && !reopened ? openAt.slice(0, 7) : "");
+if(startMonth){ S.month = startMonth; hadMonth = true; }
+if(CAN_SHARE) $("#dcopy").textContent = "공유";
 applyPrefs();
 loadCache();
 loading = true;
 jumpToday = ["calendar", "plan", "student"].includes(S.view);
+if(!reopened) setURL("replaceState", { base:1 }, "#" + S.view);
 draw();
+if(openAt) openDay(openAt);
 reload();
 </script>
 </body>
